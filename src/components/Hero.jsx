@@ -1,9 +1,18 @@
-import React from "react";
+import React, { useState } from "react";
 import { useInViewAnimation } from "./useInViewAnimation";
 import InteractiveNeuralBackground from "./InteractiveNeuralBackground";
 
 const Hero = ({ registerRef, onViewProjects }) => {
   const [ref, isVisible] = useInViewAnimation();
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  const handleDownload = (e) => {
+    setIsDownloading(true);
+    // Reset after animation completes
+    setTimeout(() => {
+      setIsDownloading(false);
+    }, 2000);
+  };
 
   return (
     <section
@@ -35,12 +44,20 @@ const Hero = ({ registerRef, onViewProjects }) => {
             View Projects
           </button>
           <a
-            className="btn btn--secondary"
+            className={`btn btn--secondary ${isDownloading ? "btn--downloading" : ""}`}
             href="/resume.pdf"
             target="_blank"
             rel="noreferrer"
+            onClick={handleDownload}
           >
-            Download Resume
+            {isDownloading ? (
+              <>
+                <span className="btn__spinner"></span>
+                <span>Downloading...</span>
+              </>
+            ) : (
+              "Download Resume"
+            )}
           </a>
         </div>
 

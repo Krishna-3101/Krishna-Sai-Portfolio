@@ -7,7 +7,6 @@ import Projects from "./components/Projects";
 import Research from "./components/Research";
 import Skills from "./components/Skills";
 import Leadership from "./components/Leadership";
-import Achievements from "./components/Achievements";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import { useActiveSection } from "./components/useActiveSection";
@@ -20,7 +19,6 @@ const sections = [
   "research",
   "skills",
   "leadership",
-  "achievements",
   "contact",
 ];
 
@@ -57,7 +55,6 @@ function App() {
         <Research registerRef={registerSectionRef("research")} />
         <Skills registerRef={registerSectionRef("skills")} />
         <Leadership registerRef={registerSectionRef("leadership")} />
-        <Achievements registerRef={registerSectionRef("achievements")} />
         <Contact registerRef={registerSectionRef("contact")} />
       </main>
       <Footer />

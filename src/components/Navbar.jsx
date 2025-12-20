@@ -16,7 +16,6 @@ const Navbar = ({ sections, activeSection, onNavClick }) => {
     { id: "research", label: "Research" },
     { id: "skills", label: "Skills" },
     { id: "leadership", label: "Leadership" },
-    { id: "achievements", label: "Achievements" },
     { id: "contact", label: "Contact" },
   ];
 

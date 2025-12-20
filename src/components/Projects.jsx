@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useInViewAnimation } from "./useInViewAnimation";
 
 const projects = [
@@ -7,6 +7,7 @@ const projects = [
     title: "FAERS Drug Safety & Pharmacovigilance Analysis",
     tagline: "Full-stack analytics for FDA adverse event data",
     tech: ["Python", "FastAPI", "React", "DuckDB", "Pandas"],
+    link: "https://github.com/Krishna-3101/Faers-Drug-Safety-Analysis.git",
     summary:
       "Developed a full-stack web application for analyzing FDA Adverse Event Reporting System (FAERS) data to identify drug safety signals and adverse reaction patterns.",
     bullets: [
@@ -16,6 +17,58 @@ const projects = [
       "Built comprehensive dose-response analysis with dose normalization, outlier detection (IQR/MAD), Spearman correlation, and Poisson/Negative Binomial regression.",
       "Designed RESTful API endpoints using FastAPI with DuckDB for high-performance analytical SQL queries.",
       "Built a React dashboard with Plotly.js visualizations including dose-response curves, symptom frequency charts, and drug interaction heatmaps.",
+    ],
+  },
+  {
+    id: "weather",
+    title: "Weather Application",
+    tagline: "Real-time weather data with multi-format export",
+    tech: ["Django", "Python", "JavaScript", "Bootstrap", "SQLite", "HTML", "CSS"],
+    link: "https://github.com/Krishna-3101/Weather-Application.git",
+    summary:
+      "A full-stack weather application built with Django that provides real-time weather data, 5-day forecasts, and weather record management using Google Maps Geocoding and Open-Meteo APIs.",
+    bullets: [
+      "Fetches current weather conditions, 5-day forecasts, and historical data using RESTful API integrations with Google Maps Geocoding API and Open-Meteo Weather API.",
+      "Supports multiple location input types (city names, zip codes, GPS coordinates, landmarks) with automatic geocoding.",
+      "Full CRUD operations for weather records with SQLite database persistence.",
+      "Multi-format data export supporting JSON, CSV, PDF, Excel (.xlsx), and Markdown formats using ReportLab and OpenPyXL.",
+      "Advanced features: Search functionality with Django Q objects, pagination, comprehensive form validation, and GPS-based location detection.",
+      "Responsive frontend built with HTML5, CSS3, JavaScript, and Bootstrap 5, featuring dynamic weather icons and interactive UI components.",
+      "Backend architecture using Django 4.2.7 with Django REST Framework, implementing MVC architecture, custom model methods, and RESTful API endpoints.",
+    ],
+  },
+  {
+    id: "workout",
+    title: "Personalized Workout Recommendation System",
+    tagline: "AI-powered multi-output fitness & exercise recommendation engine",
+    tech: ["Python", "Pandas", "NumPy", "Scikit-learn"],
+    summary:
+      "Developed a machine learning–driven system that generates personalized workout recommendations based on user demographics, health indicators, and BMI data using multi-output classification and collaborative filtering.",
+    bullets: [
+      "Implemented a MultiOutputClassifier with Logistic Regression for multi-label workout prediction (fitness goals, workout categories, specific exercises, required equipment).",
+      "Built a KNN-based collaborative filtering module to recommend exercises from similar user profiles.",
+      "Preprocessed data using One-Hot Encoding, Label Encoding, and StandardScaler for numerical normalization.",
+      "Evaluated model performance using accuracy metrics, precision/recall/F1 reports, and overfitting diagnostics.",
+      "Added a real-time manual user input interface enabling instant personalized workout plan generation.",
+      "Utilized a real-world fitness dataset containing demographic, medical, and BMI information.",
+      "A complete end-to-end ML project combining supervised learning, collaborative filtering, and real-time prediction for personalized fitness planning.",
+    ],
+  },
+  {
+    id: "social-media-api",
+    title: "Social Media Backend API",
+    tagline: "RESTful backend API with authentication and voting system",
+    tech: ["Python", "FastAPI", "PostgreSQL", "SQLAlchemy", "JWT"],
+    link: "https://github.com/Krishna-3101/Social-Media-Backend-API.git",
+    summary:
+      "RESTful backend API for a social media platform using FastAPI and PostgreSQL. Implements user authentication, post management, and a voting system.",
+    bullets: [
+      "Implemented secure authentication with password hashing and JWT token generation.",
+      "Developed role-based access control ensuring users can only modify their own posts.",
+      "Designed normalized database schema with proper relationships and constraints.",
+      "Built scalable API with query optimization using SQL joins and aggregations for vote counting.",
+      "Utilized dependency injection for database sessions and authentication verification.",
+      "Configured environment-based settings management for secure configuration handling.",
     ],
   },
   {
@@ -37,6 +90,7 @@ const projects = [
     title: "SDG Metadata Management System",
     tagline: "UN Sustainable Development Goals project catalog",
     tech: ["Python", "Django", "SQLite", "HTML", "CSS"],
+    link: "https://github.com/Krishna-3101/SDG.git",
     summary:
       "A full-stack web application for cataloging and searching open-source projects aligned with the UN Sustainable Development Goals (SDGs).",
     bullets: [
@@ -52,6 +106,7 @@ const projects = [
     title: "Gmail Email Automation & Rule-Based Processing",
     tagline: "Automated inbox management with Gmail API",
     tech: ["Python", "Gmail API", "MySQL", "OAuth"],
+    link: "https://github.com/Krishna-3101/Gmail-API.git",
     summary:
       "Built a Python application that automates Gmail inbox management using the Gmail API and MySQL database.",
     bullets: [
@@ -134,11 +189,30 @@ const techLogos = {
   WordPress: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/wordpress/wordpress-plain.svg",
   PHP: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-original.svg",
   JavaScript: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg",
+  Bootstrap: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/bootstrap/bootstrap-original.svg",
+  "NumPy": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/numpy/numpy-original.svg",
+  "Machine Learning": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tensorflow/tensorflow-original.svg",
+  PostgreSQL: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg",
+  SQLAlchemy: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/sqlalchemy/sqlalchemy-original.svg",
+  JWT: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/json/json-original.svg",
 };
 
 const Projects = ({ registerRef }) => {
   const [ref, isVisible] = useInViewAnimation();
   const [hoveredId, setHoveredId] = useState(null);
+  const detailsRefs = useRef({});
+
+  const handleMouseEnter = (id) => {
+    setHoveredId(id);
+  };
+
+  const handleMouseLeave = (id) => {
+    setHoveredId(null);
+    // Reset scroll position
+    if (detailsRefs.current[id]) {
+      detailsRefs.current[id].scrollTop = 0;
+    }
+  };
 
   return (
     <section
@@ -156,14 +230,12 @@ const Projects = ({ registerRef }) => {
             <article
               key={project.id}
               className={`proj-card ${hoveredId === project.id ? "proj-card--expanded" : ""}`}
-              onMouseEnter={() => setHoveredId(project.id)}
-              onMouseLeave={() => setHoveredId(null)}
+              onMouseEnter={() => handleMouseEnter(project.id)}
+              onMouseLeave={() => handleMouseLeave(project.id)}
             >
               <div className="proj-card__header">
-                <div className="proj-card__header-left">
-                  <h3 className="proj-card__title">{project.title}</h3>
-                  <p className="proj-card__tagline">{project.tagline}</p>
-                </div>
+                <h3 className="proj-card__title">{project.title}</h3>
+                <p className="proj-card__tagline">{project.tagline}</p>
                 {project.tech && (
                   <div className="proj-card__tech">
                     {project.tech.map((t, i) => (
@@ -190,7 +262,10 @@ const Projects = ({ registerRef }) => {
                   🔗 {project.link.replace("https://", "")}
                 </a>
               )}
-              <div className="proj-card__details">
+              <div 
+                className="proj-card__details"
+                ref={(el) => (detailsRefs.current[project.id] = el)}
+              >
                 <ul className="proj-card__bullets">
                   {project.bullets.map((b, i) => (
                     <li key={i}>{b}</li>

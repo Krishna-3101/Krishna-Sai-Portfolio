@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useInViewAnimation } from "./useInViewAnimation";
 
 const experiences = [
@@ -109,6 +109,22 @@ const techLogos = {
 const Experience = ({ registerRef }) => {
   const [ref, isVisible] = useInViewAnimation();
   const [hoveredId, setHoveredId] = useState(null);
+  const detailsRefs = useRef({});
+
+  const handleMouseEnter = (id) => {
+    setHoveredId(id);
+  };
+
+  const handleMouseLeave = (id) => {
+    setHoveredId(null);
+    // Reset scroll position on all scrollable bullet lists
+    if (detailsRefs.current[id]) {
+      const bulletLists = detailsRefs.current[id].querySelectorAll('.exp-item__bullets');
+      bulletLists.forEach(list => {
+        list.scrollTop = 0;
+      });
+    }
+  };
 
   return (
     <section
@@ -126,8 +142,8 @@ const Experience = ({ registerRef }) => {
             <article
               key={exp.id}
               className={`exp-item ${hoveredId === exp.id ? "exp-item--expanded" : ""}`}
-              onMouseEnter={() => setHoveredId(exp.id)}
-              onMouseLeave={() => setHoveredId(null)}
+              onMouseEnter={() => handleMouseEnter(exp.id)}
+              onMouseLeave={() => handleMouseLeave(exp.id)}
             >
               <div className="exp-item__dot" />
               <div className="exp-item__content">
@@ -152,7 +168,10 @@ const Experience = ({ registerRef }) => {
                     </div>
                   )}
                 </div>
-                <div className="exp-item__details">
+                <div 
+                  className="exp-item__details"
+                  ref={(el) => (detailsRefs.current[exp.id] = el)}
+                >
                   {exp.bullets && (
                     <ul className="exp-item__bullets">
                       {exp.bullets.map((b, i) => (
