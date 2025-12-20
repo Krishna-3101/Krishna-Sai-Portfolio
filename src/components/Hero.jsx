@@ -1,10 +1,76 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useInViewAnimation } from "./useInViewAnimation";
 import InteractiveNeuralBackground from "./InteractiveNeuralBackground";
 
 const Hero = ({ registerRef, onViewProjects }) => {
   const [ref, isVisible] = useInViewAnimation();
+  const sectionRef = useRef(null);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [showHint, setShowHint] = useState(true);
+  const [hasInteracted, setHasInteracted] = useState(false);
+
+  useEffect(() => {
+    // Hide hint after 30 seconds
+    const timer = setTimeout(() => {
+      setShowHint(false);
+    }, 30000);
+
+    // Track click and drag interaction
+    let isMouseDown = false;
+    let hasDragged = false;
+    let startX = 0;
+    let startY = 0;
+
+    const handleMouseDown = (e) => {
+      isMouseDown = true;
+      hasDragged = false;
+      startX = e.clientX;
+      startY = e.clientY;
+    };
+
+    const handleMouseMove = (e) => {
+      if (isMouseDown) {
+        // Check if mouse has moved significantly (dragging)
+        const deltaX = Math.abs(e.clientX - startX);
+        const deltaY = Math.abs(e.clientY - startY);
+        if (deltaX > 5 || deltaY > 5) {
+          hasDragged = true;
+          if (!hasInteracted) {
+            setHasInteracted(true);
+            setShowHint(false);
+          }
+        }
+      }
+    };
+
+    const handleMouseUp = () => {
+      // If clicked but didn't drag, also hide the hint
+      if (isMouseDown && !hasInteracted) {
+        setHasInteracted(true);
+        setShowHint(false);
+      }
+      isMouseDown = false;
+      hasDragged = false;
+    };
+
+    const heroSection = sectionRef.current;
+    if (heroSection) {
+      heroSection.addEventListener("mousedown", handleMouseDown);
+      heroSection.addEventListener("mousemove", handleMouseMove);
+      heroSection.addEventListener("mouseup", handleMouseUp);
+      heroSection.addEventListener("mouseleave", handleMouseUp);
+    }
+
+    return () => {
+      clearTimeout(timer);
+      if (heroSection) {
+        heroSection.removeEventListener("mousedown", handleMouseDown);
+        heroSection.removeEventListener("mousemove", handleMouseMove);
+        heroSection.removeEventListener("mouseup", handleMouseUp);
+        heroSection.removeEventListener("mouseleave", handleMouseUp);
+      }
+    };
+  }, [hasInteracted]);
 
   const handleDownload = (e) => {
     setIsDownloading(true);
@@ -20,6 +86,7 @@ const Hero = ({ registerRef, onViewProjects }) => {
       ref={(el) => {
         registerRef(el);
         ref.current = el;
+        sectionRef.current = el;
       }}
       className={`section hero ${isVisible ? "is-visible" : ""}`}
     >
@@ -83,6 +150,12 @@ const Hero = ({ registerRef, onViewProjects }) => {
           </span>
         </div>
       </div>
+      {showHint && (
+        <div className="hero__hint">
+          <span className="hero__hint-icon">🖱️</span>
+          <span className="hero__hint-arrows">↔ ↕</span>
+        </div>
+      )}
     </section>
   );
 };
